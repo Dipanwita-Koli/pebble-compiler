@@ -1,5 +1,5 @@
 
-KEYWORDS = {"let", "print"}
+KEYWORDS = {"let", "print", "if", "else"}
 
 SINGLE_CHAR_TOKENS = {
     "+": "PLUS",
@@ -9,7 +9,19 @@ SINGLE_CHAR_TOKENS = {
     "=": "ASSIGN",
     "(": "LPAREN",
     ")": "RPAREN",
+    "{": "LBRACE",
+    "}": "RBRACE",
     ";": "SEMICOLON",
+    ">": "GREATER",
+    "<": "LESS",
+}
+
+
+DOUBLE_CHAR_TOKENS = {
+    ">=": "GREATER_EQUAL",
+    "<=": "LESS_EQUAL",
+    "==": "EQUAL",
+    "!=": "NOT_EQUAL",
 }
 
 
@@ -44,11 +56,12 @@ def tokenize(source_code):
                 i += 1
                 column += 1
 
-            if (i < len(source_code)
-                    and source_code[i] == "."
-                    and i + 1 < len(source_code)
-                    and source_code[i + 1].isdigit()):
-
+            if (
+                i < len(source_code)
+                and source_code[i] == "."
+                and i + 1 < len(source_code)
+                and source_code[i + 1].isdigit()
+            ):
                 i += 1
                 column += 1
 
@@ -71,9 +84,10 @@ def tokenize(source_code):
             start = i
             start_column = column
 
-            while (i < len(source_code)
-                   and (source_code[i].isalnum()
-                        or source_code[i] == "_")):
+            while (
+                i < len(source_code)
+                and (source_code[i].isalnum() or source_code[i] == "_")
+            ):
                 i += 1
                 column += 1
 
@@ -91,7 +105,22 @@ def tokenize(source_code):
             })
             continue
 
-        # Handle operators and symbols
+        # Handle two-character operators
+        two_chars = source_code[i:i + 2]
+
+        if two_chars in DOUBLE_CHAR_TOKENS:
+            tokens.append({
+                "type": DOUBLE_CHAR_TOKENS[two_chars],
+                "value": two_chars,
+                "line": line,
+                "column": column
+            })
+
+            i += 2
+            column += 2
+            continue
+
+        # Handle single-character operators and symbols
         if char in SINGLE_CHAR_TOKENS:
             tokens.append({
                 "type": SINGLE_CHAR_TOKENS[char],
@@ -104,7 +133,6 @@ def tokenize(source_code):
             column += 1
             continue
 
-        # Invalid character
         raise SyntaxError(
             f"Invalid character '{char}' at line {line}, column {column}"
         )

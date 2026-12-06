@@ -24,11 +24,57 @@ class SemanticAnalyzer:
                 )
 
             value_type = self.check_expression(statement["value"])
-
             self.symbol_table[name] = value_type
 
         elif statement_type == "PRINT":
             self.check_expression(statement["value"])
+
+        elif statement_type == "IF":
+            self.check_condition(statement["condition"])
+
+            original_table = self.symbol_table.copy()
+
+            # Check the if branch
+            self.symbol_table = original_table.copy()
+
+            for item in statement["then_branch"]:
+                self.check_statement(item)
+
+            then_table = self.symbol_table.copy()
+
+            # Check the else branch
+            self.symbol_table = original_table.copy()
+
+            for item in statement["else_branch"]:
+                self.check_statement(item)
+
+            else_table = self.symbol_table.copy()
+
+            # Only variables available in both branches
+            # remain available after the if-else statement.
+            common_names = (
+                set(then_table.keys())
+                & set(else_table.keys())
+            )
+
+            self.symbol_table = {
+                name: then_table[name]
+                for name in common_names
+                if then_table[name] == else_table[name]
+            }
+
+    def check_condition(self, node):
+        if node["type"] != "COMPARISON":
+            raise TypeError("Invalid condition")
+
+        left_type = self.check_expression(node["left"])
+        right_type = self.check_expression(node["right"])
+
+        if left_type not in ("int", "float"):
+            raise TypeError("Invalid left condition type")
+
+        if right_type not in ("int", "float"):
+            raise TypeError("Invalid right condition type")
 
     def check_expression(self, node):
         node_type = node["type"]
@@ -71,7 +117,6 @@ class SemanticAnalyzer:
                         )
 
                 elif right_node["type"] == "BINARY":
-                    # Check constant division expressions
                     if self.is_zero_expression(right_node):
                         raise ZeroDivisionError(
                             "Division by zero is not allowed"
@@ -82,7 +127,9 @@ class SemanticAnalyzer:
 
             return "int"
 
-        raise TypeError(f"Unknown expression type: {node_type}")
+        raise TypeError(
+            f"Unknown expression type: {node_type}"
+        )
 
     def is_zero_expression(self, node):
         if node["type"] == "NUMBER":
@@ -94,10 +141,10 @@ class SemanticAnalyzer:
             operator = node["operator"]
 
             if operator in ("+", "-"):
-                left_zero = self.is_zero_expression(left)
-                right_zero = self.is_zero_expression(right)
-
-                return left_zero and right_zero
+                return (
+                    self.is_zero_expression(left)
+                    and self.is_zero_expression(right)
+                )
 
             if operator == "*":
                 return (

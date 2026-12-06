@@ -1,5 +1,6 @@
+
 export async function compileCode(code) {
-  const response = await fetch("/api/compile", {
+  const response = await fetch("http://127.0.0.1:5000/api/compile", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -16,7 +17,7 @@ export async function compileCode(code) {
   }
 
   if (!response.ok) {
-    throw new Error(result.error || "Compilation request failed.");
+    throw new Error(result.message || "Compilation request failed.");
   }
 
   return result;

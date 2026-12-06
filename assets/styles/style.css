@@ -1,3 +1,4 @@
+
 * {
   box-sizing: border-box;
 }
@@ -160,13 +161,24 @@ pre {
   margin: 0;
   padding: 14px;
   overflow-x: auto;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
+  white-space: pre;
+  overflow-wrap: normal;
   color: #c4d2e3;
+  tab-size: 4;
+}
+
+#output {
+  color: #91d7c0;
+}
+
+#program-output {
+  color: #a9e7d2;
 }
 
 #error {
   color: #ff9b9b;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 footer {

@@ -6,6 +6,7 @@ from compiler.lexer import tokenize
 from compiler.parser import parse
 from compiler.semantic import analyze
 from compiler.tac_generator import generate_tac
+from compiler.interpreter import execute_tac
 
 app = Flask(__name__)
 CORS(app)
@@ -44,12 +45,15 @@ def compile_code():
         semantic_result = analyze(ast)
         tac = generate_tac(ast)
 
+        execution_result = execute_tac(tac)
+
         return jsonify({
             "status": "success",
             "tokens": tokens,
             "ast": ast,
             "semantic": semantic_result,
-            "three_address_code": tac
+            "three_address_code": tac,
+            "program_output": execution_result["output"]
         })
 
     except Exception as error:

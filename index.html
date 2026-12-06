@@ -1,26 +1,42 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Pebble Compiler</title>
+
   <link rel="stylesheet" href="assets/styles/style.css">
-  <script type="module" src="src/app.js"></script>
+
+  <script type="module" src="source/app.js"></script>
 </head>
+
 <body>
+
   <main class="container">
+
+    <!-- Header -->
     <header class="page-header">
+
       <div class="brand">
         <div class="brand-icon">P</div>
+
         <div>
           <h1>Pebble Compiler</h1>
           <p>Write Pebble code and compile it into intermediate code.</p>
         </div>
       </div>
+
       <span class="status-badge">Compiler</span>
+
     </header>
 
+
+    <!-- Source Code Editor -->
     <section class="editor-section">
+
       <div class="section-heading">
         <label for="source-code">Source Code</label>
         <span class="language-label">Pebble</span>
@@ -30,35 +46,67 @@
         id="source-code"
         spellcheck="false"
         aria-label="Pebble source code"
-      >int x = 5;
-x = x + 3;
-print(x);</textarea>
+      >let x = 10 + 20;
+let y = x * 2;
+print(x);
+print(y);</textarea>
 
       <div class="editor-footer">
+
         <span id="editor-message">Ready to compile</span>
+
         <button id="compile-button" type="button">
           Compile
         </button>
+
       </div>
+
     </section>
 
+
+    <!-- Intermediate Code -->
     <section class="result-section">
+
       <div class="section-heading">
-        <h2>Intermediate Code</h2>
+        <h2>Intermediate Code (TAC)</h2>
       </div>
-      <pre id="output">Your compiled code will appear here.</pre>
+
+      <pre id="output">Your intermediate code will appear here.</pre>
+
     </section>
 
+
+    <!-- Program Output -->
+    <section class="result-section">
+
+      <div class="section-heading">
+        <h2>Program Output</h2>
+      </div>
+
+      <pre id="program-output">Your program output will appear here.</pre>
+
+    </section>
+
+
+    <!-- Compiler Error -->
     <section class="error-section">
+
       <div class="section-heading">
         <h2>Compiler Error</h2>
       </div>
+
       <pre id="error">No errors.</pre>
+
     </section>
 
+
+    <!-- Footer -->
     <footer>
-      Pebble Compiler · Compiler Construction Project
+      Pebble Compiler &middot; Compiler Construction Project
     </footer>
+
   </main>
+
 </body>
+
 </html>

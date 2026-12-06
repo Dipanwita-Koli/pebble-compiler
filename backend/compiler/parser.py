@@ -45,6 +45,9 @@ class Parser:
             if self.current["value"] == "print":
                 return self.print_statement()
 
+            if self.current["value"] == "if":
+                return self.if_statement()
+
         raise SyntaxError(
             f"Invalid statement at line {self.current['line']}"
         )
@@ -82,6 +85,80 @@ class Parser:
         return {
             "type": "PRINT",
             "value": value
+        }
+
+    def if_statement(self):
+        self.advance()
+
+        self.consume("LPAREN", "Expected '(' after if")
+
+        condition = self.comparison()
+
+        self.consume("RPAREN", "Expected ')' after condition")
+
+        self.consume("LBRACE", "Expected '{'")
+
+        then_statements = self.block()
+
+        else_statements = []
+
+        if (
+            self.current["type"] == "KEYWORD"
+            and self.current["value"] == "else"
+        ):
+            self.advance()
+
+            self.consume("LBRACE", "Expected '{' after else")
+
+            else_statements = self.block()
+
+        return {
+            "type": "IF",
+            "condition": condition,
+            "then_branch": then_statements,
+            "else_branch": else_statements
+        }
+
+    def block(self):
+        statements = []
+
+        while (
+            self.current["type"] != "RBRACE"
+            and self.current["type"] != "EOF"
+        ):
+            statements.append(self.statement())
+
+        self.consume("RBRACE", "Expected '}'")
+
+        return statements
+
+    def comparison(self):
+        left = self.expression()
+
+        comparison_operators = (
+            "GREATER",
+            "LESS",
+            "GREATER_EQUAL",
+            "LESS_EQUAL",
+            "EQUAL",
+            "NOT_EQUAL"
+        )
+
+        if self.current["type"] not in comparison_operators:
+            raise SyntaxError(
+                f"Expected comparison operator at line {self.current['line']}"
+            )
+
+        operator = self.current["value"]
+        self.advance()
+
+        right = self.expression()
+
+        return {
+            "type": "COMPARISON",
+            "operator": operator,
+            "left": left,
+            "right": right
         }
 
     def expression(self):
